@@ -1,13 +1,12 @@
 name: Install
 
-on:
-  pull_request:
-  push:
+on: push
 
 jobs:
   install:
-    name: Install ${{ matrix.starting-point }} with PHP ${{ matrix.php-version }}
-    runs-on: ubuntu-latest
+    name: Install ${{ matrix.starting-point }} with PHP ${{ matrix.php-version 
+      }}
+    runs-on: puzl-ubuntu-latest
     container: ghcr.io/concrete5-community/docker5:base
     strategy:
       matrix:
@@ -17,29 +16,24 @@ jobs:
         starting-point:
           - atomik_full
     steps:
-      -
-        name: Configure environment
+      - name: Configure environment
         run: |
           switch-composer 2
           switch-php ${{ matrix.php-version }}
           ccm-service start db
-      -
-        name: Checkout
+      - name: Checkout
         uses: actions/checkout@v3
-      -
-        name: Set owner
+      - name: Set owner
         run: chown -R www-data:www-data "$GITHUB_WORKSPACE"
-      -
-        name: Install Composer dependencies
-        run: sudo -Hu www-data composer install --optimize-autoloader --no-cache --ansi --no-interaction
-      -
-        name: Configure Concrete
+      - name: Install Composer dependencies
+        run: sudo -Hu www-data composer install --optimize-autoloader --no-cache
+          --ansi --no-interaction
+      - name: Configure Concrete
         run: |
           sudo -Hu www-data ./concrete/bin/concrete5 c5:config -g -- set concrete.debug.display_errors true
           sudo -Hu www-data ./concrete/bin/concrete5 c5:config -g -- set concrete.debug.detail debug
           sudo -Hu www-data ./concrete/bin/concrete5 c5:config -g -- set concrete.debug.error_reporting -1
-      -
-        name: Install
+      - name: Install
         run: |
           sudo -Hu www-data \
             ./concrete/bin/concrete5 c5:install \
@@ -54,8 +48,7 @@ jobs:
             --admin-email=admin@example.org \
             --admin-password=12345 \
             -vvv
-      -
-        name: Test that the website actually works
+      - name: Test that the website actually works
         run: |
           rm -rf /app
           ln -s "$GITHUB_WORKSPACE" /app

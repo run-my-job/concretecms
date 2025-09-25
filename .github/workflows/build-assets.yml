@@ -1,13 +1,6 @@
 name: Build assets
 
-on:
-  pull_request:
-  push:
-    branches:
-      - "**"      
-    tags-ignore:
-      - "**"
-
+on: push
 jobs:
   build-assets:
     strategy:
@@ -18,7 +11,7 @@ jobs:
             # Just one case may have this set to yes
             update-repo: yes
     name: Build assets (node ${{ matrix.nodejs-version }} on ${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
+    runs-on: puzl-ubuntu-latest
     steps:
       - name: Setup NodeJS
         uses: actions/setup-node@v3
@@ -80,7 +73,9 @@ jobs:
           author: GitHub Action <noreply@concretecms.org>
           branch: '${{ steps.pr-test.outputs.branch-name }}'
           title: "Automatic assets rebuilding for ${{ github.ref_name }}"
-          body: "Created by ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          body: "Created by ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{
+            github.run_id }}"
       - name: Pull request info
         if: steps.pr-test.outputs.result == 'yes'
-        run: printf 'Pull request created:\n%s' "${{ steps.pr-create.outputs.pull-request-url }}"
+        run: printf 'Pull request created:\n%s' "${{ 
+          steps.pr-create.outputs.pull-request-url }}"

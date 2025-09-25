@@ -1,8 +1,6 @@
 name: "PHPUnit"
 
-on:
-  pull_request:
-  push:
+on: push
 
 jobs:
   phpunit:
@@ -11,7 +9,7 @@ jobs:
       LC_ALL: en_US.UTF-8
       CODE_COVERAGE: none
 
-    runs-on: ${{ matrix.operating-system }}
+    runs-on: puzl-ubuntu-latest
     services:
       mysql:
         image: mysql:5.7
@@ -21,7 +19,8 @@ jobs:
           MYSQL_DATABASE: ccm_tests
         ports:
           - 3306:3306/tcp
-        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=3
+        options: --health-cmd="mysqladmin ping" --health-interval=10s 
+          --health-timeout=5s --health-retries=3
     strategy:
       matrix:
         php-version:
@@ -51,7 +50,9 @@ jobs:
 
     steps:
       - name: Enable code coverage
-        if: matrix.php-version == '7.4' && startsWith(matrix.operating-system, 'ubuntu') && matrix.dependencies == 'locked' && github.repository_owner == 'concrete5'
+        if: matrix.php-version == '7.4' && startsWith(matrix.operating-system, 
+          'ubuntu') && matrix.dependencies == 'locked' && 
+          github.repository_owner == 'concrete5'
         run: printf 'CODE_COVERAGE=pcov\n' >> "$GITHUB_ENV"
 
       - name: "Checkout"
@@ -65,7 +66,8 @@ jobs:
           php-version: "${{ matrix.php-version }}"
           extensions: mbstring, xml, ctype, iconv, intl, pdo_mysql, mysql
           coverage: ${{ env.CODE_COVERAGE }}
-          ini-values: memory_limit=-1, pcov.directory=concrete, pcov.exclude="~(vendor|tests|js|css|config)~"
+          ini-values: memory_limit=-1, pcov.directory=concrete, 
+            pcov.exclude="~(vendor|tests|js|css|config)~"
           tools: ${{matrix.composer}}
 
       - name: "Prepare mysql user"
@@ -96,7 +98,8 @@ jobs:
 
       - name: "Tests with coverage"
         if: env.CODE_COVERAGE != 'none'
-        run: php ./concrete/vendor/phpunit/phpunit/phpunit --coverage-clover=coverage.clover
+        run: php ./concrete/vendor/phpunit/phpunit/phpunit 
+          --coverage-clover=coverage.clover
 
       - name: "Upload coverage"
         if: env.CODE_COVERAGE != 'none'
